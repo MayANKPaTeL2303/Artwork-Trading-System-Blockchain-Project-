@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artwork Trading Platform</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🎨 Artwork Trading Platform</h1>
+            <div id="wallet-section">
+                <button id="connect-wallet" class="btn btn-primary">Connect Wallet</button>
+                <div id="wallet-info" class="hidden">
+                    <span id="wallet-address"></span>
+                    <span id="wallet-balance"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav>
+            <button class="nav-btn active" data-view="marketplace">🏪 Marketplace</button>
+            <button class="nav-btn" data-view="sell">💼 Sell Artwork</button>
+            <button class="nav-btn" data-view="my-artworks">🖼️ My Artworks</button>
+            <button class="nav-btn" data-view="company">🏢 Company Admin</button>
+        </nav>
+
+        <!-- Status Messages -->
+        <div id="status-message" class="hidden"></div>
+
+        <!-- Marketplace View -->
+        <section id="marketplace-view" class="view active">
+            <h2>Available Artworks</h2>
+            <div class="filter-section">
+                <label>
+                    <input type="radio" name="sale-type" value="all" checked> All
+                </label>
+                <label>
+                    <input type="radio" name="sale-type" value="direct"> Direct Sale
+                </label>
+                <label>
+                    <input type="radio" name="sale-type" value="auction"> Auctions
+                </label>
+            </div>
+            <div id="artworks-grid" class="grid">
+                <div class="loading">Loading artworks...</div>
+            </div>
+        </section>
+
+        <!-- Sell Artwork View -->
+        <section id="sell-view" class="view">
+            <h2>Sell Your Artwork</h2>
+            
+            <div class="card">
+                <h3>Step 1: Create Your Artwork NFT</h3>
+                <form id="mint-form">
+                    <div class="form-group">
+                        <label>Title *</label>
+                        <input type="text" id="artwork-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Artist Name *</label>
+                        <input type="text" id="artwork-artist" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="artwork-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Image URI (IPFS or HTTP) *</label>
+                        <input type="text" id="artwork-image" placeholder="ipfs://..." required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Mint Artwork NFT</button>
+                </form>
+            </div>
+
+            <div id="mint-success" class="card hidden">
+                <h3>✅ Artwork Minted Successfully!</h3>
+                <p>Token ID: <strong id="minted-token-id"></strong></p>
+                
+                <h3>Step 2: List for Sale</h3>
+                <div class="form-group">
+                    <label>Sale Type</label>
+                    <select id="sale-type">
+                        <option value="direct">Direct Sale</option>
+                        <option value="auction">Auction</option>
+                    </select>
+                </div>
+
+                <div id="direct-sale-params">
+                    <div class="form-group">
+                        <label>Minimum Price (ETH) *</label>
+                        <input type="number" id="direct-price" step="0.01" min="0.01" value="1.0">
+                    </div>
+                </div>
+
+                <div id="auction-params" class="hidden">
+                    <div class="form-group">
+                        <label>Minimum Bid (ETH) *</label>
+                        <input type="number" id="auction-min-bid" step="0.01" min="0.01" value="1.0">
+                    </div>
+                    <div class="form-group">
+                        <label>Start Time</label>
+                        <input type="datetime-local" id="auction-start">
+                    </div>
+                    <div class="form-group">
+                        <label>Duration (hours)</label>
+                        <input type="number" id="auction-duration" min="1" max="720" value="24">
+                    </div>
+                </div>
+
+                <p class="info">Registration fee: 0.01 ETH</p>
+                <button id="list-artwork-btn" class="btn btn-success">List Artwork</button>
+            </div>
+        </section>
+
+        <!-- My Artworks View -->
+        <section id="my-artworks-view" class="view">
+            <h2>My Artworks</h2>
+            <div id="my-artworks-grid" class="grid">
+                <div class="loading">Loading your artworks...</div>
+            </div>
+        </section>
+
+        <!-- Company Admin View -->
+        <section id="company-view" class="view">
+            <h2>Company Administration</h2>
+            
+            <div class="card">
+                <h3>Platform Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat">
+                        <span class="stat-label">Total Commission</span>
+                        <span class="stat-value" id="total-commission">0 ETH</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Registration Fee</span>
+                        <span class="stat-value" id="registration-fee">0.01 ETH</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Commission Rate</span>
+                        <span class="stat-value" id="commission-rate">5%</span>
+                    </div>
+                </div>
+                <button id="withdraw-commission-btn" class="btn btn-primary">Withdraw Commission</button>
+            </div>
+
+            <div class="card">
+                <h3>Update Settings</h3>
+                <div class="form-group">
+                    <label>Registration Fee (ETH)</label>
+                    <input type="number" id="new-registration-fee" step="0.001" min="0" value="0.01">
+                    <button id="update-reg-fee-btn" class="btn btn-secondary">Update</button>
+                </div>
+                <div class="form-group">
+                    <label>Commission Rate (%)</label>
+                    <input type="number" id="new-commission-rate" step="0.1" min="0" max="20" value="5">
+                    <button id="update-commission-btn" class="btn btn-secondary">Update</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Artwork Detail Modal -->
+    <div id="artwork-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="../js/config/contracts.js"></script>
+    <script type="module" src="../js/core/web3-init.js"></script>
+    <script type="module" src="../js/modules/seller-module.js"></script>
+    <script type="module" src="../js/modules/buyer-module.js"></script>
+    <script type="module" src="../js/modules/company-module.js"></script>
+    <script type="module" src="../js/main.js"></script>
+</body>
+</html>
